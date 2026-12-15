@@ -27,7 +27,7 @@ export async function scan(video: HTMLVideoElement, settings: Settings, clip: Cl
   const total = frames.length + probes * 3
 
   signal.throwIfAborted()
-  const estimator = await createEstimator(paths)
+  const estimator = await createEstimator(paths, signal)
   try {
     let rotation: Rotation = 0
     if (probes) {

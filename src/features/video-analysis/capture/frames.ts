@@ -24,12 +24,20 @@ export function createSeeker() {
     const last = Number.isFinite(video.duration) ? video.duration - 0.000001 : Infinity
     const target = Math.max(0, Math.min(time, last))
     const unchanged = !video.seeking && video.currentTime === target
-    if (unchanged && video.readyState >= video.HAVE_CURRENT_DATA) return
+    if (unchanged && video.readyState >= video.HAVE_CURRENT_DATA) {
+      // The first frame may already be decoded before the listener is attached.
+      if (typeof requestAnimationFrame === 'function') {
+        await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))
+        signal.throwIfAborted()
+      }
+      return
+    }
 
     return new Promise<void>((resolve, reject) => {
       let positioned = unchanged
       let presented = false
       let callback: number | undefined
+      let paint: number | undefined
       let fallback: ReturnType<typeof setTimeout> | undefined
       const timeout = setTimeout(() => finish(new Error('Het videobeeld laden duurt te lang.')), 8000)
 
@@ -43,6 +51,7 @@ export function createSeeker() {
         video.removeEventListener('error', onError)
         clearTimeout(timeout)
         clearTimeout(fallback)
+        if (paint !== undefined) cancelAnimationFrame(paint)
         if (callback !== undefined) video.cancelVideoFrameCallback?.(callback)
         if (error !== undefined) reject(error)
         else resolve()
@@ -63,7 +72,14 @@ export function createSeeker() {
         if (presented) return finish()
         // A paused seek within the same source frame need not present a new frame.
         // Only start the grace period once the target has decoded.
-        fallback ??= setTimeout(() => finish(), callback === undefined ? 17 : 50)
+        fallback ??= setTimeout(() => {
+          if (typeof requestAnimationFrame !== 'function') return finish()
+          paint = requestAnimationFrame(() => {
+            paint = requestAnimationFrame(() => {
+              if (positioned && !video.seeking && video.readyState >= video.HAVE_CURRENT_DATA) finish()
+            })
+          })
+        }, callback === undefined ? 0 : 50)
       }
 
       pending = cancel

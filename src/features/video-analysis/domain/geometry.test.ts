@@ -44,3 +44,19 @@ it('flags oblique, cropped and poorly detected footage', () => {
   input.frames[0].points = []
   expect(quality(input)[0]).toMatch(/weinig/)
 })
+
+it('requires both a manual annotation and a framing check to use the sparse swim fallback', () => {
+  const input = view()
+  input.settings.sport = 'swim'
+  const points: Pose = []
+  points[joint('shoulder', 'left')] = point(0.25, 0.35)
+  points[joint('hip', 'left')] = point(0.65, 0.4)
+  input.frames[0].points = points
+  expect(quality(input)).toHaveLength(1)
+  input.verifiedView = true
+  expect(quality(input)).toHaveLength(1)
+  points[joint('shoulder', 'left')]!.manual = true
+  expect(quality(input)).toEqual([])
+  points[joint('shoulder', 'left')]!.x = -0.2
+  expect(quality(input)[0]).toMatch(/buiten/)
+})

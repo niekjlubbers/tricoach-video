@@ -39,7 +39,9 @@ export function quality(input: AnalysisInput): string[] {
     issues.push('Je lichaam valt deels buiten beeld. Film van verder weg, van hoofd tot voeten.')
   if (assessed && oblique > assessed * 0.5)
     issues.push('De camera lijkt schuin te staan. Film precies van opzij, haaks op je bewegingsrichting.')
-  if ((!frames.length || usable < frames.length * (swim ? 0.35 : 0.65)) && !(swim && input.verifiedView))
+  const manualView = swim && input.verifiedView && frames.some(({ points }) =>
+    names.some(name => points[joint(name, side)]?.manual))
+  if ((!frames.length || usable < frames.length * (swim ? 0.35 : 0.65)) && !manualView)
     issues.push(swim
       ? 'Te weinig zichtbare punten. Film met meer licht en minder spetters of markeer de vier momenten zelf.'
       : 'Te weinig zichtbare punten. Film met meer licht op zadelhoogte, op 3 tot 4 meter afstand.')

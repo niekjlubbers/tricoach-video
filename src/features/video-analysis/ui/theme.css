@@ -114,10 +114,10 @@
     & .btn { min-height: 56px; font-size: 16px; }
   }
 }
-.tri .swim .art { mask-image: linear-gradient(90deg, transparent, #000 18%); }
+.tri .swim .art { overflow: visible; }
 @media (min-width: 700px) {
   .tri .sportText { inset: 36% auto auto 22px; }
-  .tri .swim .art { right: -9%; mask-image: linear-gradient(90deg, transparent 1%, #000 23%); }
+  .tri .swim .art { right: -9%; }
 }
 @media (min-width: 700px) and (max-width: 910px) {
   .tri .sportText { inset: 32% auto auto 14px; }
@@ -162,4 +162,8 @@
   & .entry { padding: 12px 16px; margin-bottom: 8px; }
   & .entry button:first-child { display: flex; align-items: center; gap: 14px; text-align: left; flex: 1; font-size: 17px; }
   & .local { color: var(--ink-3); font-size: 13px; text-align: center; margin: 22px auto 0; }
+}
+.tri[data-theme=dark] .switch [aria-pressed=true] {
+  background: color-mix(in srgb, var(--ink) 14%, var(--surface));
+  box-shadow: inset 0 0 0 1px var(--line);
 }

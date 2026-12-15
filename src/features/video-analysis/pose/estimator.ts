@@ -20,14 +20,15 @@ function local(path: string) {
   return url.href
 }
 
-export async function createEstimator(paths: AssetPaths): Promise<PoseEstimator> {
+export async function createEstimator(paths: AssetPaths, signal?: AbortSignal): Promise<PoseEstimator> {
   const wasm = local(paths.wasmPath).replace(/\/+$/, '')
-  const model = await fetch(local(paths.modelPath), { mode: 'same-origin', redirect: 'error' })
+  const model = await fetch(local(paths.modelPath), { mode: 'same-origin', redirect: 'error', signal })
   // A single-page app server may answer a missing model request with index.html.
   if (!model.ok || model.headers.get('Content-Type')?.includes('text/html')) {
     throw new Error('Het lokale posemodel ontbreekt. Voer npm run assets uit.')
   }
   const modelAssetBuffer = new Uint8Array(await model.arrayBuffer())
+  signal?.throwIfAborted()
   const { FilesetResolver, PoseLandmarker } = await import('@mediapipe/tasks-vision')
   const files = await FilesetResolver.forVisionTasks(wasm)
 

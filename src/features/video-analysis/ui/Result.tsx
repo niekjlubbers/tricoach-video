@@ -5,7 +5,7 @@ import { createSeeker } from '../capture/frames'
 import { analyze } from '../domain/analyze'
 import { joint, names, visible, type Joint } from '../domain/geometry'
 import { suggestPhases } from '../domain/swim'
-import type { AnalysisInput, Phase, Point, Report, Side } from '../domain/types'
+import type { AnalysisInput, Phase, Phases, Point, Report, Side } from '../domain/types'
 import { labels, Skeleton } from './Skeleton'
 import { Measurements, Tips } from './ReportView'
 
@@ -28,18 +28,20 @@ export function Result({ url, initial, previous, save }: Props) {
   const [active, setActive] = useState<Joint>()
   const [editing, setEditing] = useState(false)
   const [playing, setPlaying] = useState(false)
+  const phaseMemory = useRef<Partial<Record<Side, Phases>>>({})
+  const [loaded, setLoaded] = useState(false)
   const [ready, setReady] = useState(false)
   const [error, setError] = useState('')
   const video = useRef<HTMLVideoElement>(null)
   const frame = frames[index]
   const last = frames.length - 1
   const isKey = report.keys.some(key => key.index === index)
-  const canEdit = (isKey || editing) && !playing && ready
+  const canEdit = (isKey || editing || frame.points.some(p => p?.manual)) && !playing && ready
   const seek = useMemo(createSeeker, [])
 
   useEffect(() => {
     const player = video.current
-    if (!player) return
+    if (!player || !loaded) return
     const controller = new AbortController()
     if (!playing) {
       seek(player, frame.time, controller.signal).then(() => setReady(true)).catch(() => {
@@ -47,7 +49,7 @@ export function Result({ url, initial, previous, save }: Props) {
       })
     }
     return () => controller.abort()
-  }, [frame.time, playing, seek])
+  }, [frame.time, playing, seek, loaded])
 
   useEffect(() => {
     const player = video.current
@@ -77,7 +79,11 @@ export function Result({ url, initial, previous, save }: Props) {
   function changeSide(next: Side) {
     if (next === side) return
     const changed = { ...input, side: next, verifiedView: false }
-    if (swim && !Object.keys(input.phases).length) changed.phases = suggestPhases(changed)
+    if (swim) {
+      phaseMemory.current[side] = input.phases
+      changed.phases = phaseMemory.current[next] ?? suggestPhases(changed)
+      jump(changed.phases[phase] ?? index)
+    }
     setInput(changed)
     setActive(undefined)
   }
@@ -108,6 +114,7 @@ export function Result({ url, initial, previous, save }: Props) {
       </div>
       <div className="stage" style={{ aspectRatio: input.width / input.height, maxWidth: `min(100%, ${52 * input.width / input.height}dvh)` }}>
         <video className="size-full" ref={video} src={url} muted playsInline preload="auto"
+          onLoadedMetadata={() => setLoaded(true)} onError={() => setError('Video laden is mislukt.')}
           onEnded={() => setPlaying(false)} onPause={() => setPlaying(false)} />
         {ready && <Skeleton size={input} side={side} points={frame.points}
           active={active} edit={canEdit ? edit : undefined} horizon={canEdit ? horizon : undefined} />}
