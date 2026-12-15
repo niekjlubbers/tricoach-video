@@ -26,6 +26,7 @@ export type Metric = {
   target?: string
   verdict?: Verdict
   confidence: number
+  manual?: boolean
   spread?: number
   source?: string
 }

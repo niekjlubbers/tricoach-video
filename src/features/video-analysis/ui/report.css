@@ -1,0 +1,33 @@
+.tri {
+  & .reportTips h2 svg { color: var(--sport); flex: none; }
+  & .reportTips ul { margin-top: 12px; list-style: disc; padding-left: 20px; }
+  & .reportTips li::marker { color: var(--sport); }
+  & .reportTips li + li { margin-top: 6px; }
+  & .readings {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 275px), 1fr));
+    gap: 12px;
+    font-variant-numeric: tabular-nums;
+  }
+  & .reading { display: flex; flex-direction: column; padding: 18px; }
+  & .readingValue {
+    display: flex; gap: 8px; align-items: center; flex-wrap: wrap;
+    margin-top: auto; padding: 12px 0;
+  }
+  & .readingValue strong { font-size: 28px; letter-spacing: -.04em; line-height: 1.15; }
+  & .verdict {
+    --mark: var(--warning);
+    display: inline-flex; align-items: center; gap: 6px;
+    background: color-mix(in srgb, var(--mark) 12%, transparent);
+    border-radius: 99px; font-size: 13px; font-weight: 600; padding: 4px 10px;
+  }
+  & .verdict[data-verdict=good] { --mark: var(--good); }
+  & .verdict[data-verdict=critical] { --mark: var(--critical); }
+  & .verdict::before { content: ""; background: var(--mark); width: 8px; height: 8px; border-radius: 50%; }
+  & .reading dl { display: grid; gap: 5px; font-size: 14px; padding-top: 12px; border-top: 1px solid var(--line); }
+  & .reading dl div { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 0 8px; }
+  & .reading dt, & .readingNotes { color: var(--ink-2); }
+  & .reading dd { font-weight: 600; }
+  & .readingNotes summary { cursor: pointer; color: var(--ink); font-weight: 600; padding: 10px 0; }
+  & .readingNotes p { font-size: 14px; margin-bottom: 10px; overflow-wrap: anywhere; }
+}

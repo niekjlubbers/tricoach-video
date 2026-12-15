@@ -19,7 +19,7 @@ function measure(input: AnalysisInput, index: number | undefined,
   if (!points.every(visible)) return missing
   const value = compute(...points)
   if (!Number.isFinite(value)) return missing
-  return { value, confidence: Math.min(...points.map(p => p.visibility)) }
+  return { value, confidence: Math.min(...points.map(p => p.visibility)), manual: points.some(p => p.manual) }
 }
 
 // Project a displacement along and perpendicular to the waterline, positive down.
@@ -164,6 +164,6 @@ function binary(sample: Pick<Metric, 'value' | 'confidence'>, predicate: (value:
   yes: string, no: string): Pick<Metric, 'value' | 'confidence' | 'text' | 'verdict'> {
   if (sample.value === null) return missing
   const good = predicate(sample.value)
-  return { value: Number(good), confidence: sample.confidence, text: good ? yes : no,
+  return { ...sample, value: Number(good), text: good ? yes : no,
     verdict: good ? 'good' : 'warning' }
 }

@@ -1,3 +1,4 @@
+import { Result } from './Result'
 import { useEffect, useState } from 'react'
 import { ArrowLeft, Moon, ShieldCheck, Sun } from 'lucide-react'
 import type { AnalysisInput, Settings } from '../domain/types'
@@ -39,7 +40,7 @@ export function VideoAnalysisPage(paths: AssetPaths) {
       {url && <button className="back" onClick={home}><ArrowLeft />Terug naar start</button>}
       {!url ? <Home settings={settings} change={setSettings} upload={file => setUrl(URL.createObjectURL(file))} />
         : !input ? <Upload settings={settings} url={url} paths={paths} finish={setInput} />
-        : <p>{input.frames.length} beelden geanalyseerd</p>}
+        : <Result url={url} initial={input} />}
     </main>
   </div>
 }

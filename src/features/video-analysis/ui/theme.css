@@ -132,3 +132,12 @@
   .tri .sportText { top: 42px; }
   .tri .sport { min-height: clamp(186px, 50vw, 255px); }
 }
+.tri {
+  & .stage { position: relative; width: 100%; align-self: center; background: #111; border-radius: 12px; overflow: hidden; }
+  & .chips { display: flex; gap: 6px; flex-wrap: wrap; }
+  & .chips button {
+    display: inline-flex; align-items: center; gap: 4px; padding: 9px 12px; font-size: 14px;
+    background: var(--surface-2); border-radius: 12px; border: 1px solid var(--line);
+  }
+  & .chips button[aria-pressed=true] { color: var(--surface); background: var(--ink); }
+}
