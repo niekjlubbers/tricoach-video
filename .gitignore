@@ -155,3 +155,18 @@ vite.config.ts.timestamp-*
 .nx/cache
 .nx/workspace-data
 .nx/migrate-runs
+
+# Private recordings, stills and locally provisioned pose assets
+*.mp4
+*.mov
+*.m4v
+*.webm
+*.[Mm][Pp]4
+*.[Mm][Oo][Vv]
+*.[Mm]4[Vv]
+*.[Ww][Ee][Bb][Mm]
+*.[Jj][Pp][Gg]
+*.[Jj][Pp][Ee][Gg]
+*.[Hh][Ee][Ii][Cc]
+*.task
+public/mediapipe/
