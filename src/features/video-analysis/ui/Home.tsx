@@ -3,9 +3,9 @@ import { Check, Upload as UploadIcon, Video } from 'lucide-react'
 import type { Settings } from '../domain/types'
 import { SportArt } from './SportArt'
 
-type Props = { settings: Settings; change: (next: Settings) => void; upload: (file: File) => void }
+type Props = { live: () => void; settings: Settings; change: (next: Settings) => void; upload: (file: File) => void }
 
-export function Home({ settings, change, upload }: Props) {
+export function Home({ live, settings, change, upload }: Props) {
   const file = useRef<HTMLInputElement>(null)
   return <>
     <h1>Nieuwe analyse</h1>
@@ -37,7 +37,7 @@ export function Home({ settings, change, upload }: Props) {
         </div>)}
     </div> : <p className="note">Film de hele zwemmer van opzij, boven of onder water, op ongeveer 5 meter afstand.</p>}
     <div className="actions">
-      <button className="btn primary" disabled><Video />Live starten</button>
+      <button className="btn primary" onClick={live}><Video />Live starten</button>
       <button className="btn" onClick={() => file.current?.click()}><UploadIcon />Video uploaden</button>
       <input ref={file} type="file" hidden accept="video/*,.mov,.mp4,.m4v,.webm" onChange={e => {
         const chosen = e.target.files?.[0]

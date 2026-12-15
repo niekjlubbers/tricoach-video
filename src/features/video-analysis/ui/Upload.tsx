@@ -23,14 +23,14 @@ export function Upload({ url, paths, settings, finish, recordedDuration }: Props
   const busy = progress !== undefined
   useEffect(() => () => job.current?.abort(), [])
 
-  async function start() {
+  async function start(selection = clip) {
     if (!video.current || job.current) return
     const controller = new AbortController()
     job.current = controller
     setError('')
     setProgress(0)
     try {
-      const input = await scan(video.current, settings, clip, paths, controller.signal,
+      const input = await scan(video.current, settings, selection, paths, controller.signal,
         fraction => { if (!controller.signal.aborted) setProgress(fraction) })
       if (!controller.signal.aborted) finish(input)
     } catch (e) {
@@ -65,7 +65,9 @@ export function Upload({ url, paths, settings, finish, recordedDuration }: Props
           const length = Number.isFinite(raw) && raw > 0 ? raw : recordedDuration
           if (!length) return setError(unsupported)
           setDuration(length)
-          setClip({ start: 0, end: Math.min(30, length), speed: 1 })
+          const selection = { start: 0, end: Math.min(30, length), speed: 1 }
+          setClip(selection)
+          if (recordedDuration) void start(selection)
         }} />
       {error && <p role="alert">{error}</p>}
       {busy ? <>
@@ -99,7 +101,7 @@ export function Upload({ url, paths, settings, finish, recordedDuration }: Props
           <div className="switch">{[1, 4, 8].map(speed =>
             <button key={speed} aria-pressed={speed === clip.speed} onClick={() => setClip({ ...clip, speed })}>{speed}×</button>)}</div>
         </div>
-        <button className="btn primary" onClick={start}><ScanLine />Analyse starten</button>
+        <button className="btn primary" onClick={() => start()}><ScanLine />Analyse starten</button>
         {settings.sport === 'swim' && <button className="btn" onClick={() => {
           if (video.current) finish(emptyInput(video.current, settings, clip))
         }}>Zelf vier momenten markeren</button>}

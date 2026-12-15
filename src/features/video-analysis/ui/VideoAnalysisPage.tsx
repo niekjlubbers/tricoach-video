@@ -1,3 +1,4 @@
+import { Live } from './Live'
 import { Result } from './Result'
 import { useEffect, useState } from 'react'
 import { ArrowLeft, Moon, ShieldCheck, Sun } from 'lucide-react'
@@ -9,11 +10,15 @@ import { Upload } from './Upload'
 export function VideoAnalysisPage(paths: AssetPaths) {
   const [dark, setDark] = useState(() => window.matchMedia('(prefers-color-scheme: dark)').matches)
   const [settings, setSettings] = useState<Settings>({ sport: 'bike', intense: false, comfort: false })
+  const [live, setLive] = useState(false)
+  const [duration, setDuration] = useState<number>()
   const [url, setUrl] = useState('')
   const [input, setInput] = useState<AnalysisInput>()
   useEffect(() => () => { if (url) URL.revokeObjectURL(url) }, [url])
 
   function home() {
+    setLive(false)
+    setDuration(undefined)
     setInput(undefined)
     setUrl('')
   }
@@ -37,9 +42,13 @@ export function VideoAnalysisPage(paths: AssetPaths) {
       </div>
     </header>
     <main className="wrap">
-      {url && <button className="back" onClick={home}><ArrowLeft />Terug naar start</button>}
-      {!url ? <Home settings={settings} change={setSettings} upload={file => setUrl(URL.createObjectURL(file))} />
-        : !input ? <Upload settings={settings} url={url} paths={paths} finish={setInput} />
+      {(url || live) && <button className="back" onClick={home}><ArrowLeft />Terug naar start</button>}
+      {live ? <Live sport={settings.sport} paths={paths} finish={(blob, length) => {
+        setLive(false)
+        setDuration(length)
+        setUrl(URL.createObjectURL(blob))
+      }} /> : !url ? <Home live={() => setLive(true)} settings={settings} change={setSettings} upload={file => setUrl(URL.createObjectURL(file))} />
+        : !input ? <Upload recordedDuration={duration} settings={settings} url={url} paths={paths} finish={setInput} />
         : <Result url={url} initial={input} />}
     </main>
   </div>
