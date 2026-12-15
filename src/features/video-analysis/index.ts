@@ -1,3 +1,5 @@
 export { VideoAnalysisPage } from './ui/VideoAnalysisPage'
 export type * from './domain/types'
 export type { AssetPaths, PoseEstimator } from './pose/estimator'
+export type { HistoryStore, HistoryEntry } from './storage/history'
+export type { VideoAnalysisProps } from './ui/VideoAnalysisPage'

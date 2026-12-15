@@ -146,3 +146,20 @@
   color: white; padding: 6px 10px; font-weight: 600; font-variant-numeric: tabular-nums;
 }
 .tri .timer { top: auto; bottom: 12px; font-size: clamp(18px, 4vw, 28px); }
+.tri {
+  & .history { margin-top: 40px; padding-top: 32px; border-top: 1px solid var(--line); }
+  & .history h2 { font-size: 24px; margin-bottom: 16px; }
+  & .empty, & .entry {
+    display: flex; align-items: center; gap: 16px;
+    background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 22px;
+  }
+  & .empty > span, & .entry button:first-child > span:first-child {
+    display: grid; place-items: center; background: var(--surface-2); border-radius: 50%;
+    width: 50px; height: 50px; flex-shrink: 0;
+  }
+  & .empty h3 { font-size: 17px; }
+  & .empty p, & .entry small { display: block; margin-top: 4px; font-size: 14px; color: var(--ink-2); font-weight: 400; }
+  & .entry { padding: 12px 16px; margin-bottom: 8px; }
+  & .entry button:first-child { display: flex; align-items: center; gap: 14px; text-align: left; flex: 1; font-size: 17px; }
+  & .local { color: var(--ink-3); font-size: 13px; text-align: center; margin: 22px auto 0; }
+}

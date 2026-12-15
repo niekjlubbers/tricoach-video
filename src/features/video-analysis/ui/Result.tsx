@@ -1,10 +1,11 @@
+import { SaveAnalysis, type SaveEntry } from './History'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Check, ChevronLeft, ChevronRight, Pause, Play, RotateCcw } from 'lucide-react'
 import { createSeeker } from '../capture/frames'
 import { analyze } from '../domain/analyze'
 import { joint, names, visible, type Joint } from '../domain/geometry'
 import { suggestPhases } from '../domain/swim'
-import type { AnalysisInput, Phase, Point, Side } from '../domain/types'
+import type { AnalysisInput, Phase, Point, Report, Side } from '../domain/types'
 import { labels, Skeleton } from './Skeleton'
 import { Measurements, Tips } from './ReportView'
 
@@ -16,8 +17,8 @@ const required: Record<Phase, Joint[]> = {
   pull: ['shoulder', 'elbow', 'wrist'], breath: ['ear', 'shoulder', 'hip'],
 }
 
-type Props = { url: string; initial: AnalysisInput }
-export function Result({ url, initial }: Props) {
+type Props = { url: string; initial: AnalysisInput; previous?: Report; save: SaveEntry }
+export function Result({ url, initial, previous, save }: Props) {
   const [input, setInput] = useState(initial)
   const report = useMemo(() => analyze(input), [input])
   const { frames, side, horizon } = input
@@ -179,6 +180,7 @@ export function Result({ url, initial }: Props) {
           Ik heb zelf gecontroleerd dat de zwemmer helemaal in beeld is en de camera haaks staat.
         </label>}
     </div>
-    <Measurements report={report} />
+    <SaveAnalysis save={save} input={input} report={report} url={url} />
+    <Measurements report={report} previous={previous} />
   </div>
 }
