@@ -1,0 +1,4 @@
+@import "tailwindcss";
+@import "./features/video-analysis/ui/theme.css";
+
+body { background: var(--page); margin: 0; }

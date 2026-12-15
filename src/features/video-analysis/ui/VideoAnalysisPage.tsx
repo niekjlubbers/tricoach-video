@@ -1,0 +1,45 @@
+import { useEffect, useState } from 'react'
+import { ArrowLeft, Moon, ShieldCheck, Sun } from 'lucide-react'
+import type { AnalysisInput, Settings } from '../domain/types'
+import type { AssetPaths } from '../pose/estimator'
+import { Home } from './Home'
+import { Upload } from './Upload'
+
+export function VideoAnalysisPage(paths: AssetPaths) {
+  const [dark, setDark] = useState(() => window.matchMedia('(prefers-color-scheme: dark)').matches)
+  const [settings, setSettings] = useState<Settings>({ sport: 'bike', intense: false, comfort: false })
+  const [url, setUrl] = useState('')
+  const [input, setInput] = useState<AnalysisInput>()
+  useEffect(() => () => { if (url) URL.revokeObjectURL(url) }, [url])
+
+  function home() {
+    setInput(undefined)
+    setUrl('')
+  }
+
+  return <div className="tri" data-theme={dark ? 'dark' : 'light'} data-sport={settings.sport}>
+    <header>
+      <div className="wrap flex items-center justify-between">
+        <button className="brand" onClick={home} aria-label="TriCoach start">
+          <svg viewBox="0 0 42 32" width="38" aria-hidden="true">
+            <path fill="var(--bike)" d="M1 28 14 4h8L9 28Z" />
+            <path fill="var(--swim)" d="M13 28 26 4h8L21 28Z" />
+            <path fill="currentColor" d="m25 28 9-16 5 9-4 7Z" />
+          </svg>TriCoach
+        </button>
+        <div className="flex items-center gap-4">
+          <span className="privacy"><ShieldCheck size={17} />Alleen op dit apparaat</span>
+          <button className="iconBtn" aria-label={dark ? 'Licht thema' : 'Donker thema'} onClick={() => setDark(!dark)}>
+            {dark ? <Sun /> : <Moon />}
+          </button>
+        </div>
+      </div>
+    </header>
+    <main className="wrap">
+      {url && <button className="back" onClick={home}><ArrowLeft />Terug naar start</button>}
+      {!url ? <Home settings={settings} change={setSettings} upload={file => setUrl(URL.createObjectURL(file))} />
+        : !input ? <Upload settings={settings} url={url} paths={paths} finish={setInput} />
+        : <p>{input.frames.length} beelden geanalyseerd</p>}
+    </main>
+  </div>
+}
